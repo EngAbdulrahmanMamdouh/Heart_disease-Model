@@ -45,7 +45,6 @@ if st.button("🔮 احسب احتمالية الإصابة", type="primary"):
     binary_map = {"Yes": 1, "No": 0}
     
     # بناء الـ DataFrame للمدخلات بنفس أسماء وأعمدة الموديل بعد الـ One-Hot Encoding
-    # بنبدأ بوضع القيم الأساسية بـ 0 لكل أعمدة الـ One-Hot Encoding لتجنب الأخطاء
     input_data = {
         'BMI': [bmi],
         'Smoking': [binary_map[smoking]],
@@ -59,24 +58,36 @@ if st.button("🔮 احسب احتمالية الإصابة", type="primary"):
         'SkinCancer': [binary_map[skin_cancer]]
     }
     
-    # إضافة الفئات العمرية كـ One-Hot Encoding (drop_first=True)
+    # إضافة الفئات العمرية كـ One-Hot Encoding
     age_categories = ['25-29', '30-34', '35-39', '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70-74', '75-79', '80 or older']
     for age in age_categories:
         input_data[f'AgeCategory_{age}'] = [1 if age_cat == age else 0]
         
-    # إضافة العرق كـ One-Hot Encoding (drop_first=True)
+    # إضافة العرق كـ One-Hot Encoding
     races = ['Asian', 'Black', 'Hispanic', 'Other', 'White']
     for r in races:
         input_data[f'Race_{r}'] = [1 if race == r else 0]
         
-    # إضافة الصحة العامة كـ One-Hot Encoding (drop_first=True)
+    # إضافة الصحة العامة كـ One-Hot Encoding
     health_statuses = ['Fair', 'Good', 'Poor', 'Very good']
     for h in health_statuses:
         input_data[f'GenHealth_{h}'] = [1 if gen_health == h else 0]
         
     input_df = pd.DataFrame(input_data)
     
-    # 5. عمل التنبؤ
+    # ⭐ التعديل السحري لحل المشكلة الترتيب فوراً ⭐
+    # الكود دا بياخد الترتيب الصح للأعمدة من الموديل مباشرة ويعيد ترتيب الـ input_df على أساسه
+    model_features = model.feature_names_in_
+    
+    # لو في عمود ناقص في الـ input_df بنحطه بـ 0 عشان الموديل ميزعلش
+    for col in model_features:
+        if col not in input_df.columns:
+            input_df[col] = 0
+            
+    # إعادة ترتيب الأعمدة لتطابق الموديل تماماً
+    input_df = input_df[model_features]
+    
+    # 5. عمل التنبؤ الآن بأمان تام
     prediction = model.predict(input_df)[0]
     probability = model.predict_proba(input_df)[0][1]
     
