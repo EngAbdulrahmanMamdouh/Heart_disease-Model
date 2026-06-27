@@ -6,7 +6,7 @@ import numpy as np
 # 1. تحميل الموديل المحفوظ
 @st.cache_resource
 def load_model():
-    return joblib.load('heart_disease_rf_model.pkl')
+    return joblib.load('heart_disease_model.pkl')
 
 model = load_model()
 
